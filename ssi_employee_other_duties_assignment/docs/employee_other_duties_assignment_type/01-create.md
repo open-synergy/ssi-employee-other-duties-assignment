@@ -16,9 +16,13 @@
 3. Fill in the required fields:
    - **Name** _(required)_: Enter the type name.
    - **Code** _(required)_: Enter a unique code for this type, or fill with **/**.
+   - **Require Additional Job Position**: Check this to make assignments of this type
+     require an additional job position. Unchecked by default.
 4. Click **Save**.
 
 ## Post-Condition
 
 - A new Employee Other Duties Assignment Type record is created and available for
-  selection as **Type** on an Employee Other Duties Assignment record.
+  selection as **Type** on an Employee Other Duties Assignment record. When **Require
+  Additional Job Position** is checked, such assignments must name an additional job
+  position.

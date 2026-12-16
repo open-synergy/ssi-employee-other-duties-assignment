@@ -24,15 +24,24 @@
    - **Manager**: Automatically filled from **Employee**. Not editable.
    - **Job Position**: Automatically filled from **Employee**. Not editable.
    - **Type** _(required)_: Select the Employee Other Duties Assignment Type.
+   - **Additional Job Position**: Shown only when the selected **Type** requires an
+     additional job position, and then _(required)_. Select the job position the
+     employee holds as an additional job position while this assignment is **On
+     Progress**. Selecting it fills the **Extra Job Descriptions** on the **Job
+     Description** tab with the job descriptions of that job position.
    - **Date** _(required)_: Enter the assignment date. Used to generate the document
      number once the record reaches **On Progress**.
    - **Date Start** _(required)_: Enter the start date of the assignment.
    - **Date End**: Optional. Enter the end date of the assignment.
 4. On the **Job Description** tab, fill in:
    - **Extra Job Descriptions** _(required)_: Select one or more job descriptions
-     granted by this assignment.
+     granted by this assignment. When an **Additional Job Position** is selected, this
+     list is replaced with the job descriptions of that job position; it can still be
+     changed afterwards.
 5. Click **Save**.
 
 ## Post-Condition
 
 - A new Employee Other Duties Assignment record is created in **Draft** status.
+- When the **Type** requires an additional job position, the record cannot be saved
+  without an **Additional Job Position**.

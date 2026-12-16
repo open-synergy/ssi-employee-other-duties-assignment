@@ -863,3 +863,73 @@ msgstr ""
 "* 'draft' adalah satu-satunya status dasar yang disediakan mixin ini.\n"
 "* Status lain (mis. confirmed, done, cancel) ditambahkan oleh modul mixin\n"
 "  turunan (seperti mixin confirm/done/cancel) melalui 'selection_add'."
+
+#. module: ssi_employee_other_duties_assignment
+#: model:ir.model.fields,field_description:ssi_employee_other_duties_assignment.field_employee_other_duties_assignment__additional_job_id
+msgid "Additional Job Position"
+msgstr "Jabatan Tambahan"
+
+#. module: ssi_employee_other_duties_assignment
+#: model:ir.model.fields,help:ssi_employee_other_duties_assignment.field_employee_other_duties_assignment__additional_job_id
+msgid "Job position held by the employee as an additional job position while this assignment is open. Required when the type requires an additional job position."
+msgstr "Jabatan yang dipegang karyawan sebagai jabatan tambahan selama penugasan ini berjalan. Wajib diisi bila tipe mengharuskan jabatan tambahan."
+
+#. module: ssi_employee_other_duties_assignment
+#: model:ir.model.fields,field_description:ssi_employee_other_duties_assignment.field_employee_other_duties_assignment__require_additional_job
+#: model:ir.model.fields,field_description:ssi_employee_other_duties_assignment.field_employee_other_duties_assignment_type__require_additional_job
+msgid "Require Additional Job Position"
+msgstr "Wajib Jabatan Tambahan"
+
+#. module: ssi_employee_other_duties_assignment
+#: model:ir.model.fields,help:ssi_employee_other_duties_assignment.field_employee_other_duties_assignment__require_additional_job
+msgid "Whether the selected type requires an additional job position."
+msgstr "Menandakan apakah tipe yang dipilih mengharuskan jabatan tambahan."
+
+#. module: ssi_employee_other_duties_assignment
+#: model:ir.model.fields,help:ssi_employee_other_duties_assignment.field_employee_other_duties_assignment_type__require_additional_job
+msgid "Check to make assignments of this type require an additional job position. While such an assignment is open, that job position is held by the employee as an additional job position."
+msgstr "Centang agar penugasan bertipe ini mewajibkan jabatan tambahan. Selama penugasan tersebut berjalan, jabatan itu dipegang karyawan sebagai jabatan tambahan."
+
+#. module: ssi_employee_other_duties_assignment
+#: model:ir.model.fields,field_description:ssi_employee_other_duties_assignment.field_hr_employee__manual_additional_job_ids
+msgid "Manual Additional Job Positions"
+msgstr "Jabatan Tambahan Manual"
+
+#. module: ssi_employee_other_duties_assignment
+#: model:ir.model.fields,help:ssi_employee_other_duties_assignment.field_hr_employee__manual_additional_job_ids
+msgid "Additional job positions entered manually. They are combined with the additional job positions of open other duties assignments."
+msgstr "Jabatan tambahan yang diisi manual. Digabung dengan jabatan tambahan dari penugasan tugas lain yang sedang berjalan."
+
+#. module: ssi_employee_other_duties_assignment
+#: code:addons/ssi_employee_other_duties_assignment/models/employee_other_duties_assignment.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Create or update an other duties assignment\n"
+"Database ID: %s\n"
+"Problem: The assignment type requires an additional job position\n"
+"Solution: Select an additional job position\n"
+msgstr ""
+"\n"
+"Konteks: Membuat atau mengubah penugasan tugas lain\n"
+"ID Basis Data: %s\n"
+"Masalah: Tipe penugasan mengharuskan jabatan tambahan\n"
+"Solusi: Pilih jabatan tambahan\n"
+
+#. module: ssi_employee_other_duties_assignment
+#: code:addons/ssi_employee_other_duties_assignment/models/hr_employee.py:0
+#, python-format
+msgid ""
+"\n"
+"Context: Create or update an employee\n"
+"Database ID: %s\n"
+"Problem: The new main job is held as an additional job position\n"
+"through an open other duties assignment\n"
+"Solution: End that assignment first\n"
+msgstr ""
+"\n"
+"Konteks: Membuat atau mengubah karyawan\n"
+"ID Basis Data: %s\n"
+"Masalah: Jabatan utama yang baru dipegang sebagai jabatan tambahan\n"
+"melalui penugasan tugas lain yang sedang berjalan\n"
+"Solusi: Akhiri penugasan itu terlebih dahulu\n"

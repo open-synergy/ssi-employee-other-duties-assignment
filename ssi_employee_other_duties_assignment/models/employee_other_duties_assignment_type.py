@@ -2,7 +2,7 @@
 # Copyright 2022 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (http://www.gnu.org/licenses/agpl).
 
-from odoo import models
+from odoo import fields, models
 
 
 class EmployeeOtherDutiesAssignmentType(models.Model):
@@ -20,3 +20,12 @@ class EmployeeOtherDutiesAssignmentType(models.Model):
     _inherit = [
         "mixin.master_data",
     ]
+
+    require_additional_job = fields.Boolean(
+        string="Require Additional Job Position",
+        default=False,
+        help="Check to make assignments of this type require an "
+        "additional job position. While such an assignment is open, "
+        "that job position is held by the employee as an additional "
+        "job position.",
+    )

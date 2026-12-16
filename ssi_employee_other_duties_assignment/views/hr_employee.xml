@@ -20,6 +20,17 @@
         </field>
     </record>
 
+<record id="hr_employee_view_form_manual_additional_job" model="ir.ui.view">
+    <field name="name">form hr.employee - manual additional job</field>
+    <field name="model">hr.employee</field>
+    <field name="inherit_id" ref="ssi_hr_employee.hr_employee_view_form" />
+    <field name="arch" type="xml">
+        <xpath expr="//field[@name='additional_job_ids']" position="after">
+            <field name="manual_additional_job_ids" widget="many2many_tags" />
+        </xpath>
+    </field>
+</record>
+
 <record id="hr_employee_self_view_form" model="ir.ui.view">
     <field name="name">hr.employee - form</field>
     <field name="model">hr.employee</field>

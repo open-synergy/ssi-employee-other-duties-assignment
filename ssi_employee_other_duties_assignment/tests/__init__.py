@@ -4,5 +4,7 @@
 
 from . import test_employee_other_duties_assignment_type
 from . import test_employee_other_duties_assignment
+from . import test_employee_other_duties_assignment_additional_job
 from . import test_ui_employee_other_duties_assignment_type
 from . import test_ui_employee_other_duties_assignment
+from . import test_ui_hr_employee

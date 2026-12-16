@@ -43,6 +43,11 @@ Employee Other Duties Assignment
 * `Cancel Employee Other Duties Assignment <docs/employee_other_duties_assignment/10-cancel.html>`_
 * `Restart Employee Other Duties Assignment <docs/employee_other_duties_assignment/12-restart.html>`_
 
+Employee
+--------
+
+* `Edit Employee <docs/hr_employee/02-edit.html>`_
+
 Bug Tracker
 ===========
 
