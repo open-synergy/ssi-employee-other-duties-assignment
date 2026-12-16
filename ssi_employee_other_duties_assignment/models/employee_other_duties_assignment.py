@@ -1,7 +1,8 @@
 # Copyright 2022 OpenSynergy Indonesia
 # Copyright 2022 PT. Simetri Sinergi Indonesia
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
-from odoo import api, fields, models
+from odoo import _, api, fields, models
+from odoo.exceptions import ValidationError
 
 from odoo.addons.ssi_decorator import ssi_decorator
 
@@ -107,6 +108,26 @@ class EmployeeOtherDutiesAssignment(models.Model):
             ],
         },
     )
+    additional_job_id = fields.Many2one(
+        string="Additional Job Position",
+        comodel_name="hr.job",
+        ondelete="restrict",
+        readonly=True,
+        states={
+            "draft": [
+                ("readonly", False),
+            ],
+        },
+        help="Job position held by the employee as an additional job "
+        "position while this assignment is open. Required when the "
+        "type requires an additional job position.",
+    )
+    require_additional_job = fields.Boolean(
+        string="Require Additional Job Position",
+        related="type_id.require_additional_job",
+        store=False,
+        help="Whether the selected type requires an additional job " "position.",
+    )
     job_description_ids = fields.Many2many(
         string="Extra Job Descriptions",
         comodel_name="job_description",
@@ -145,3 +166,46 @@ class EmployeeOtherDutiesAssignment(models.Model):
         if self._automatically_insert_view_element:
             view_arch = self._reconfigure_statusbar_visible(view_arch)
         return view_arch
+
+    @api.constrains(
+        "type_id",
+        "additional_job_id",
+    )
+    def _check_additional_job_required(self):
+        """Require an additional job when the type demands one.
+
+        :raises ValidationError: when the condition method returns False
+        """
+        for record in self.sudo():
+            if not record._check_additional_job_required_condition():
+                error_message = (
+                    _(
+                        """
+Context: Create or update an other duties assignment
+Database ID: %s
+Problem: The assignment type requires an additional job position
+Solution: Select an additional job position
+"""
+                    )
+                    % (record.id,)
+                )
+                raise ValidationError(error_message)
+
+    def _check_additional_job_required_condition(self):
+        """Tell whether the additional job is present when required.
+
+        Extension point: override to relax or tighten the rule without
+        touching the error message.
+
+        :return: True when valid; never raises
+        """
+        self.ensure_one()
+        if not self.type_id.require_additional_job:
+            return True
+        return bool(self.additional_job_id)
+
+    @api.onchange("additional_job_id")
+    def onchange_job_description_ids(self):
+        # Replace the descriptions with those of the selected job
+        if self.additional_job_id:
+            self.job_description_ids = self.additional_job_id.job_description_ids

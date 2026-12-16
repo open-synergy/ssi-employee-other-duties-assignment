@@ -95,6 +95,11 @@
             </xpath>
             <xpath expr="//group[@name='header_right']" position="inside">
                 <field name="type_id" />
+                <field name="require_additional_job" invisible="1" />
+                <field
+                        name="additional_job_id"
+                        attrs="{'required': [('require_additional_job', '=', True)], 'invisible': [('require_additional_job', '=', False)]}"
+                    />
                 <field name="date" />
                 <field name="date_start" />
                 <field name="date_end" />

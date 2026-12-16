@@ -63,3 +63,38 @@ scenarios:
         domain: [["code", "=", "DELODAT"]]
         save_as: "result"
         expect_count: 0
+
+  - name: "Employee Other Duties Assignment Type - Require Additional Job Flag"
+    steps:
+      - step: "Create type without setting the flag"
+        action: "create"
+        model: "employee_other_duties_assignment_type"
+        save_as: "type_default"
+        values:
+          name: "Test Assignment Type Flag Default"
+          code: "TESTODATF0"
+
+      - step: "Create type with the flag"
+        action: "create"
+        model: "employee_other_duties_assignment_type"
+        save_as: "type_flagged"
+        values:
+          name: "Test Assignment Type Flag On"
+          code: "TESTODATF1"
+          require_additional_job: true
+
+      - step: "Assert the flag defaults to false"
+        action: "assert"
+        target: "type_default"
+        asserts:
+          require_additional_job:
+            type: "value"
+            expected: false
+
+      - step: "Assert the flag can be set"
+        action: "assert"
+        target: "type_flagged"
+        asserts:
+          require_additional_job:
+            type: "value"
+            expected: true

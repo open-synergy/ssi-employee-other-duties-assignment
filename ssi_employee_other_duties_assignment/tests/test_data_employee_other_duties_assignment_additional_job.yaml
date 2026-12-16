@@ -1,0 +1,415 @@
+options:
+  auto_refresh: true
+
+# Fixture values that sit under a unique constraint (job name, type
+# code, job description code) are generated per replay so that every
+# scenario can replay this block on the shared transaction.
+setup:
+  steps:
+    - step: "Setup - create job description"
+      action: "create"
+      model: "job_description"
+      save_as: "job_description"
+      values:
+        name: "EVAL: 'EODA AJ Description %d' % env['job_description'].search_count([])"
+        code: "EVAL: 'EODAAJD%d' % env['job_description'].search_count([])"
+
+    - step: "Setup - create main job position A"
+      action: "create"
+      model: "hr.job"
+      save_as: "job_a"
+      values:
+        name: "EVAL: 'EODA AJ Job A %d' % env['hr.job'].search_count([])"
+
+    - step: "Setup - create job position B with a job description"
+      action: "create"
+      model: "hr.job"
+      save_as: "job_b"
+      values:
+        name: "EVAL: 'EODA AJ Job B %d' % env['hr.job'].search_count([])"
+        job_description_ids:
+          - - 4
+            - "REC: job_description.id"
+            - 0
+
+    - step: "Setup - create job position C"
+      action: "create"
+      model: "hr.job"
+      save_as: "job_c"
+      values:
+        name: "EVAL: 'EODA AJ Job C %d' % env['hr.job'].search_count([])"
+
+    - step: "Setup - create employee holding main job A"
+      action: "create"
+      model: "hr.employee"
+      save_as: "employee"
+      values:
+        name: "Test Employee EODA Additional Job"
+        job_id: "REC: job_a.id"
+
+    - step: "Setup - create type that requires an additional job"
+      action: "create"
+      model: "employee_other_duties_assignment_type"
+      save_as: "type_flag"
+      values:
+        name:
+          "EVAL: 'EODA AJ Type Flag %d' %
+          env['employee_other_duties_assignment_type'].search_count([])"
+        code:
+          "EVAL: 'EODAAJF%d' %
+          env['employee_other_duties_assignment_type'].search_count([])"
+        require_additional_job: true
+
+    - step: "Setup - create type without the flag"
+      action: "create"
+      model: "employee_other_duties_assignment_type"
+      save_as: "type_plain"
+      values:
+        name:
+          "EVAL: 'EODA AJ Type Plain %d' %
+          env['employee_other_duties_assignment_type'].search_count([])"
+        code:
+          "EVAL: 'EODAAJP%d' %
+          env['employee_other_duties_assignment_type'].search_count([])"
+
+scenarios:
+  - name: "Additional Job - K1 open assignment adds job, done removes it, manual stays"
+    steps:
+      - step: "Enter job C manually on the employee"
+        action: "write"
+        target: "employee"
+        values:
+          manual_additional_job_ids:
+            - - 4
+              - "REC: job_c.id"
+              - 0
+
+      - step: "Create flagged assignment with job B"
+        action: "create"
+        model: "employee_other_duties_assignment"
+        save_as: "assignment_b"
+        as_user: "base.user_admin"
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2024-01-01
+          date: 2024-01-01
+          type_id: "REC: type_flag.id"
+          additional_job_id: "REC: job_b.id"
+          job_description_ids:
+            - - 4
+              - "REC: job_description.id"
+              - 0
+      - step: "Draft assignment contributes nothing: only the manual job"
+        action: "assert"
+        target: "employee"
+        asserts:
+          additional_job_ids:
+            type: "m2m"
+            check: "count"
+            expected_count: 1
+
+      - step: "Confirm assignment_b"
+        action: "call"
+        target: "assignment_b"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve assignment_b (opens it)"
+        action: "call"
+        target: "assignment_b"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Open assignment adds job B next to manual job C"
+        action: "assert"
+        target: "employee"
+        asserts:
+          additional_job_ids:
+            type: "m2m"
+            check: "exact"
+            expected_records:
+              - "REC: job_b"
+              - "REC: job_c"
+
+      - step: "Mark assignment_b as done"
+        action: "call"
+        target: "assignment_b"
+        method: "action_done"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+
+      - step: "Done assignment drops job B, manual job C stays"
+        action: "assert"
+        target: "employee"
+        asserts:
+          additional_job_ids:
+            type: "m2m"
+            check: "exact"
+            expected_records:
+              - "REC: job_c"
+
+  - name: "Additional Job - K2 two open assignments with different jobs"
+    steps:
+      - step: "Create assignment with job B"
+        action: "create"
+        model: "employee_other_duties_assignment"
+        save_as: "assignment_b"
+        as_user: "base.user_admin"
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2024-01-01
+          date: 2024-01-01
+          type_id: "REC: type_flag.id"
+          additional_job_id: "REC: job_b.id"
+          job_description_ids:
+            - - 4
+              - "REC: job_description.id"
+              - 0
+      - step: "Create assignment with job C"
+        action: "create"
+        model: "employee_other_duties_assignment"
+        save_as: "assignment_c"
+        as_user: "base.user_admin"
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2024-01-01
+          date: 2024-01-01
+          type_id: "REC: type_flag.id"
+          additional_job_id: "REC: job_c.id"
+          job_description_ids:
+            - - 4
+              - "REC: job_description.id"
+              - 0
+      - step: "Confirm assignment_b"
+        action: "call"
+        target: "assignment_b"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve assignment_b (opens it)"
+        action: "call"
+        target: "assignment_b"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Confirm assignment_c"
+        action: "call"
+        target: "assignment_c"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve assignment_c (opens it)"
+        action: "call"
+        target: "assignment_c"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Both jobs are additional jobs of the employee"
+        action: "assert"
+        target: "employee"
+        asserts:
+          additional_job_ids:
+            type: "m2m"
+            check: "exact"
+            expected_records:
+              - "REC: job_b"
+              - "REC: job_c"
+
+  - name: "Additional Job - K3 flagged type without job is rejected"
+    steps:
+      - step: "Create flagged assignment without additional job is rejected"
+        action: "create"
+        model: "employee_other_duties_assignment"
+        as_user: "base.user_admin"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "requires an additional job position"
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2024-01-01
+          date: 2024-01-01
+          type_id: "REC: type_flag.id"
+          job_description_ids:
+            - - 4
+              - "REC: job_description.id"
+              - 0
+
+  - name:
+      "Additional Job - K5 main job cannot move to a job held through an open assignment"
+    steps:
+      - step: "Create assignment with job B"
+        action: "create"
+        model: "employee_other_duties_assignment"
+        save_as: "assignment_b"
+        as_user: "base.user_admin"
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2024-01-01
+          date: 2024-01-01
+          type_id: "REC: type_flag.id"
+          additional_job_id: "REC: job_b.id"
+          job_description_ids:
+            - - 4
+              - "REC: job_description.id"
+              - 0
+      - step: "Confirm assignment_b"
+        action: "call"
+        target: "assignment_b"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve assignment_b (opens it)"
+        action: "call"
+        target: "assignment_b"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Employee holds job B as an additional job"
+        action: "assert"
+        target: "employee"
+        asserts:
+          additional_job_ids:
+            type: "m2m"
+            check: "count"
+            expected_count: 1
+
+      - step: "Moving the main job to job B is rejected"
+        action: "write"
+        target: "employee"
+        expect_error:
+          type: "ValidationError"
+          message_contains: "End that assignment first"
+        values:
+          job_id: "REC: job_b.id"
+
+      - step: "Mark assignment_b as done"
+        action: "call"
+        target: "assignment_b"
+        method: "action_done"
+        as_user: "base.user_admin"
+        context:
+          bypass_policy_check: true
+        asserts:
+          state:
+            type: "value"
+            expected: "done"
+
+      - step: "Employee holds no additional job after done"
+        action: "assert"
+        target: "employee"
+        asserts:
+          additional_job_ids:
+            type: "m2m"
+            check: "count"
+            expected_count: 0
+
+      - step: "Moving the main job to job B succeeds once the assignment is done"
+        action: "write"
+        target: "employee"
+        values:
+          job_id: "REC: job_b.id"
+
+      - step: "Assert main job moved"
+        action: "assert"
+        target: "employee"
+        asserts:
+          job_id:
+            type: "m2o"
+            expected: "REC: job_b"
+
+  - name: "Additional Job - onchange fills job descriptions from the job"
+    steps:
+      - step: "Select an additional job on the assignment form"
+        action: "form"
+        model: "employee_other_duties_assignment"
+        save: false
+        values:
+          type_id: "REC: type_flag"
+          additional_job_id: "REC: job_b"
+        asserts:
+          job_description_ids:
+            type: "m2m"
+            check: "count"
+            expected_count: 1
+
+  - name: "Additional Job - K6 assignment without a job behaves as before"
+    steps:
+      - step: "Create assignment of the unflagged type"
+        action: "create"
+        model: "employee_other_duties_assignment"
+        save_as: "assignment_plain"
+        as_user: "base.user_admin"
+        values:
+          employee_id: "REC: employee.id"
+          date_start: 2024-01-01
+          date: 2024-01-01
+          type_id: "REC: type_plain.id"
+          job_description_ids:
+            - - 4
+              - "REC: job_description.id"
+              - 0
+      - step: "Confirm assignment_plain"
+        action: "call"
+        target: "assignment_plain"
+        method: "action_confirm"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "confirm"
+
+      - step: "Approve assignment_plain (opens it)"
+        action: "call"
+        target: "assignment_plain"
+        method: "action_approve_approval"
+        as_user: "base.user_admin"
+        asserts:
+          state:
+            type: "value"
+            expected: "open"
+
+      - step: "Open unflagged assignment adds no additional job"
+        action: "assert"
+        target: "employee"
+        asserts:
+          additional_job_ids:
+            type: "m2m"
+            check: "count"
+            expected_count: 0
