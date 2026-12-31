@@ -1,6 +1,6 @@
 # Approve Employee Other Duties Assignment
 
-> **Module:** ssi_employee_other_duties_assignment\
+> **Module:** `ssi_employee_other_duties_assignment`\
 > **Model:** `employee_other_duties_assignment`\
 > **Menu:** Human Resource > Career Management > Employee Other Duties Assignments\
 > **Actor:** user registered as an approver on the active `approval.template`\
