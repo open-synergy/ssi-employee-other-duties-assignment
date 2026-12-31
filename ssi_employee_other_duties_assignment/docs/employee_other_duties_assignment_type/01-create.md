@@ -1,6 +1,6 @@
 # Create Employee Other Duties Assignment Type
 
-> **Module:** ssi_employee_other_duties_assignment\
+> **Module:** `ssi_employee_other_duties_assignment`\
 > **Model:** `employee_other_duties_assignment_type`\
 > **Menu:** Human Resource > Configuration > Other Duties Assignment > Types\
 > **Actor:** user in group `Human Resource - Configurator / Employee Other Duties Assignment Type`
