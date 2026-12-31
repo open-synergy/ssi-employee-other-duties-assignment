@@ -1,6 +1,6 @@
 # Create Employee Other Duties Assignment
 
-> **Module:** ssi_employee_other_duties_assignment_operating_unit\
+> **Module:** `ssi_employee_other_duties_assignment_operating_unit`\
 > **Extends:** ssi_employee_other_duties_assignment — model `employee_other_duties_assignment`,
 > aksi `01-create`
 
